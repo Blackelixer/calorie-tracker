@@ -9,12 +9,16 @@ Designed for glanceable, low-tap use on a phone (including night shifts) and tun
 ## Features
 
 - **Meals** – name, date/time (defaults to now), calories, protein, fat, carbs. Unlimited entries per day. Leave calories blank and it estimates them from the macros (4/9/4).
+- **Food search (offline)** – type in the Add tab to search ~5,000 common foods from the USDA FoodData Central SR Legacy database. Works with no signal. Typo-tolerant ("bannana", "chiken brest"), plural-aware, common foods first. Pick a food, choose a portion ("1 large", "1 cup", "1 slice"), grams or ounces, set the amount, and calories/protein/fat/carbs fill in. **Log it now** saves in one tap, or **Edit first** drops the numbers into the meal form so you can adjust them.
+- **Packaged and brand foods (online)** – when you have a connection, the same search box also queries Open Food Facts (text search), shows the brand, and supports per-100 g and per-serving values. There's also a **barcode field**: type the number printed under the barcode and it looks the product up. (There is no camera scanner: iOS Safari doesn't support `BarcodeDetector`, and typing 8–14 digits is reliable.) No signal, a slow response, an overloaded server or a product with no nutrition data all show a friendly message and never block the offline results.
+- **Workouts** – log a workout name, date/time, optional duration and the calories burned (you type them in). Recent workouts re-log in one tap. An optional list of 20 common activities with rough MET values estimates calories from your duration and latest logged weight (or an assumed 75 kg / 165 lb if you haven't logged one); the number is always editable and is never forced.
+- **Net calories** – the Today ring and goal use **net = eaten − burned**; eaten and burned are shown separately next to it. 7/30-day views show average eaten, burned and net, and the chart plots net per day.
 - **Fast entry** – big numeric-keypad inputs, a **Quick add** card (calories + optional protein), and **Recent meals** for one-tap re-logging with Undo.
 - **Dashboard** – today's calories ring plus protein/fat/carb progress bars against your goals; step back through previous days. **7-day** and **30-day** views with daily calorie bar chart, averages per logged day, days at/under goal, and weight change.
 - **Weight** – log by date, trend chart (dots plus a smoothed trend line, inline SVG), 30d / 90d / 1y / All ranges, lb or kg.
-- **History** – every meal (grouped by day, searchable) and every weight; tap any entry to edit or delete (deletes have Undo).
+- **History** – every meal (grouped by day, searchable), workout and weight; tap any entry to edit or delete (deletes have Undo).
 - **Goals & settings** – daily calorie/protein/fat/carb targets, lb/kg, Dark (default) / Match system / Light theme, and a **"new day starts at"** hour so late-night meals can count toward the previous day.
-- **Backup** – export all data to JSON; import with Merge or Replace; erase-all.
+- **Backup** – export all data (meals, workouts, weights, settings) to JSON; import with Merge or Replace; erase-all.
 - **Installable & offline** – web manifest, icons, service worker.
 
 ## Run locally (one command)
@@ -32,20 +36,29 @@ Run it inside this folder, then open http://localhost:8000. (Any static file ser
 
 ## How data is stored
 
-Everything lives in your browser's `localStorage` under three keys: `calTrk.meals.v1`, `calTrk.weights.v1`, `calTrk.settings.v1`. Weights are stored in kilograms and converted for display. Nothing is sent anywhere.
+Everything lives in your browser's `localStorage` under four keys: `calTrk.meals.v1`, `calTrk.workouts.v1`, `calTrk.weights.v1`, `calTrk.settings.v1`. Meals logged from a search remember where the numbers came from (`usda` or `off`). The food database (`foods.json`) is a static file cached by the service worker; nothing you search for is stored or sent anywhere except the text/barcode you type into the Open Food Facts lookup. Weights are stored in kilograms and converted for display. Nothing is sent anywhere.
 
 ## Backup & restore
 
 Settings → **Export JSON** downloads `calorie-tracker-YYYY-MM-DD.json`. **Import JSON** lets you *Merge* (adds only entries you don't already have) or *Replace* (wipes first). Back up before clearing browser data and when switching phones or browsers.
 
+## Data sources & attribution
+
+- **Offline foods:** [USDA FoodData Central](https://fdc.nal.usda.gov/) – *SR Legacy* (April 2018 release), U.S. Department of Agriculture, Agricultural Research Service. Public domain (CC0 1.0). `foods.json` is a trimmed copy: about 5,060 foods (baby foods and regional/game items removed, very similar cuts pruned), with per-100 g calories, protein, fat and carbs plus common household portions; a few dozen staples are ranked first. It was generated from the official bulk CSV (the build script is in `tools/build_foods.py`); names are USDA's own, so they can be long ("Chicken, broilers or fryers, breast, meat only, cooked, roasted").
+- **Packaged foods:** [Open Food Facts](https://world.openfoodfacts.org/) – a free, community-built food database, used through its public API (search-a-licious text search and the v2 product/barcode endpoint, no key). Data is © Open Food Facts contributors, available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). Results are labelled "Open Food Facts" with the brand shown. This app is not affiliated with or endorsed by USDA or Open Food Facts.
+- **Workout MET values** are rounded figures in the spirit of the *Compendium of Physical Activities*; they are rough estimates only.
+
 ## Limitations
 
 - Data is per browser/device – no sync between devices; use export/import to move it. Clearing site data or uninstalling the home-screen app can erase it (iOS may also clear storage for sites unused for a long time) – back up regularly.
-- No food database or barcode scanner: you type calories and macros yourself (recent meals help).
+- Offline food data is USDA SR Legacy (2018): generic and some fast-food items, mostly US foods and wording; it has no modern branded products (that's what the online lookup is for), and the list is trimmed, so a rarer item may be missing – enter it by hand.
+- Online lookup needs a connection and depends on Open Food Facts being up and not rate-limiting; its data is crowd-sourced and can be missing, partial or wrong (always sanity-check labels), and results are mostly in the product's own language. Barcodes must be typed – there is no camera scanner.
+- Portion sizes come from USDA household measures and Open Food Facts serving sizes when available; otherwise use grams or ounces.
+- Calorie estimates for workouts are MET-based guesses, not measurements.
 - No fiber/sugar/micronutrients; no reminders or notifications.
 - The weight trend is a simple exponential moving average, not medical advice.
 - The service worker caches the app shell; after an update, a second load may be needed to pick up the new version.
 
 ## Files
 
-`index.html` (the whole app) · `sw.js` (offline cache) · `manifest.webmanifest` · `icons/`, `apple-touch-icon.png`, `favicon-32.png`.
+`index.html` (the whole app) · `foods.json` (offline USDA food list) · `sw.js` (offline cache) · `manifest.webmanifest` · `icons/`, `apple-touch-icon.png`, `favicon-32.png`.
