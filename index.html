@@ -185,7 +185,9 @@ input.big{min-height:68px;font-size:34px;font-weight:800;text-align:center;font-
 .tile b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
 .tile span{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
 .sheet .src{font-size:12px;color:var(--muted);margin:2px 0 0}
-.bcrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+.bcrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:8px}
+.srow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.scanbtn{width:52px;height:auto;min-height:48px;color:var(--acc);border:1.5px solid color-mix(in srgb,var(--acc) 45%,transparent)}
 .bcrow input{font-size:17px;min-height:48px}
 .bcrow .btn{min-height:48px}
 .chips .rc,.acts .rc{min-width:0;max-width:none;padding:8px 12px;min-height:52px}
@@ -196,6 +198,26 @@ input.big{min-height:68px;font-size:34px;font-weight:800;text-align:center;font-
 .cardh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .cardh h3{margin:0}
 .cardh .btn{min-height:40px;padding:0 14px;font-size:13px}
+/* scanner */
+.scanner{position:fixed;inset:0;z-index:80;background:#000;color:#fff;overflow:hidden}
+.scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.scan-shade{position:absolute;inset:0;background:rgba(0,0,0,.18);pointer-events:none}
+.scan-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + var(--st)) max(14px,env(safe-area-inset-right,0px)) 12px max(14px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.scan-title{font-weight:750;font-size:17px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.scan-x{width:48px;height:48px;border-radius:50%;background:rgba(20,20,20,.6);color:#fff;font-size:20px;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.scan-x.on{background:var(--acc);color:#04140d}
+.scan-guide{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(84vw,440px);height:min(46vw,230px);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.42);pointer-events:none}
+.scan-guide i{position:absolute;width:34px;height:34px;border:4px solid #3ec79b}
+.scan-guide i:nth-child(1){left:-2px;top:-2px;border-right:0;border-bottom:0;border-radius:16px 0 0 0}
+.scan-guide i:nth-child(2){right:-2px;top:-2px;border-left:0;border-bottom:0;border-radius:0 16px 0 0}
+.scan-guide i:nth-child(3){left:-2px;bottom:-2px;border-right:0;border-top:0;border-radius:0 0 0 16px}
+.scan-guide i:nth-child(4){right:-2px;bottom:-2px;border-left:0;border-top:0;border-radius:0 0 16px 0}
+.scan-guide.hit i{border-color:#fff}
+.scan-line{position:absolute;left:8%;right:8%;top:50%;height:2px;background:rgba(62,199,155,.85);box-shadow:0 0 10px rgba(62,199,155,.8);animation:scanline 2.2s ease-in-out infinite alternate}
+@keyframes scanline{from{transform:translateY(-60px)}to{transform:translateY(60px)}}
+.scan-bottom{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(22px + var(--sb)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.scan-msg{font-size:15px;font-weight:600;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.7);max-width:520px}
+.scan-bottom .btn{background:rgba(255,255,255,.16);color:#fff;min-height:50px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 @media (min-width:700px){
   .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
   .dash-grid>.card{margin-bottom:0}
@@ -268,8 +290,8 @@ input.big{min-height:68px;font-size:34px;font-weight:800;text-align:center;font-
     <div id="addMeal">
       <div class="card" id="findCard">
         <h3>Find a food <small>offline USDA + online Open Food Facts</small></h3>
-        <input id="fs" type="search" placeholder="Search foods, e.g. egg, chicken breast" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search foods">
-        <div class="bcrow"><input id="fb" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Or type a barcode number" autocomplete="off" aria-label="Barcode number" enterkeyhint="go"><button class="btn" id="fbGo" type="button">Look up</button></div>
+        <div class="srow"><input id="fs" type="search" placeholder="Search foods, e.g. egg, chicken breast" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Search foods"><button class="icon-btn scanbtn" id="scanTop" type="button" aria-label="Scan barcode with camera" title="Scan barcode"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button></div>
+        <div class="bcrow"><input id="fb" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Or type a barcode number" autocomplete="off" aria-label="Barcode number" enterkeyhint="go"><button class="btn" id="fbGo" type="button">Look up</button><button class="icon-btn scanbtn" id="scanBtn" type="button" aria-label="Scan barcode with camera" title="Scan barcode"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button></div>
         <div id="fres" aria-live="polite"></div>
       </div>
       <div class="card" id="recentCardA"><h3>Recent meals <small>tap to log again</small></h3><div class="strip" id="recentA"></div></div>
@@ -323,7 +345,7 @@ input.big{min-height:68px;font-size:34px;font-weight:800;text-align:center;font-
       <input id="bkFile" type="file" accept="application/json,.json" hidden>
       <button class="btn dng blk" id="bkWipe" type="button" style="margin-top:10px">Erase all data</button>
     </div>
-    <p class="tc small muted">Calorie &amp; Nutrition Tracker v1.1.0 · works offline<br><span class="small">Food data: USDA FoodData Central (public domain) · Open Food Facts (ODbL)</span><br><span id="stInfo"></span></p>
+    <p class="tc small muted">Calorie &amp; Nutrition Tracker v1.2.0 · works offline<br><span class="small">Food data: USDA FoodData Central (public domain) · Open Food Facts (ODbL)<br>Barcode scanning: zxing-wasm (MIT) · ZXing-C++ (Apache-2.0)</span><br><span id="stInfo"></span></p>
   </main>
 
   <nav class="tabbar" id="tabbar">
@@ -335,6 +357,14 @@ input.big{min-height:68px;font-size:34px;font-weight:800;text-align:center;font-
   </nav>
 </div>
 <div id="ov" class="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="scanner" class="scanner" hidden role="dialog" aria-modal="true" aria-label="Barcode scanner">
+  <video id="scanVideo" playsinline webkit-playsinline muted autoplay disablepictureinpicture></video>
+  <div class="scan-shade"></div>
+  <div class="scan-top"><button class="scan-x" id="scanCancel" type="button" aria-label="Cancel scanning">✕</button><div class="scan-title">Scan a barcode</div><button class="scan-x" id="scanTorch" type="button" aria-label="Toggle flashlight" hidden>🔦</button></div>
+  <div class="scan-guide" id="scanGuide"><i></i><i></i><i></i><i></i><span class="scan-line"></span></div>
+  <div class="scan-bottom"><div class="scan-msg" id="scanMsg" aria-live="polite">Point the camera at the barcode</div><button class="btn" id="scanType" type="button">Type the number instead</button></div>
+</div>
+<canvas id="scanCanvas" hidden></canvas>
 <div id="toast" role="status" aria-live="polite" data-undo=""><span id="toastMsg"></span><button type="button" id="toastBtn">Undo</button></div>
 
 <script>
@@ -924,6 +954,23 @@ function onlineSearch(q){
     fst.off={s:'err',items:[],msg:offMsg[e.kind]||offMsg.network};renderFind();
   });
 }
+function upceExpand(code){
+  let c=String(code);
+  if(c.length===6)c='0'+c+'?';
+  if(c.length===7)c=c+'?';
+  if(c.length!==8)return[];
+  const ns=c[0],d=c.slice(1,7),chk=c[7];
+  if(ns!=='0'&&ns!=='1')return[];
+  const last=d[5];let body;
+  if('012'.includes(last))body=d[0]+d[1]+last+'0000'+d[2]+d[3]+d[4];
+  else if(last==='3')body=d[0]+d[1]+d[2]+'00000'+d[3]+d[4];
+  else if(last==='4')body=d[0]+d[1]+d[2]+d[3]+'00000'+d[4];
+  else body=d[0]+d[1]+d[2]+d[3]+d[4]+'0000'+last;
+  const upca=ns+body+(chk==='?'?'':chk);
+  const out=[upca];
+  if(chk!=='?')out.push('0'+upca);
+  return [...new Set(out)].filter(x=>/^\d{11,13}$/.test(x));
+}
 function barcodeLookup(raw){
   const code=String(raw||'').replace(/\D/g,'');
   if(code.length<6||code.length>14)return toast('Enter the 8–14 digit number under the barcode');
@@ -931,7 +978,15 @@ function barcodeLookup(raw){
   if(navigator.onLine===false){fst.off={s:'offline',items:[],msg:'You’re offline – barcode lookup needs a connection.'};renderFind();return}
   fst.off={s:'loading',items:[],msg:'Looking up barcode '+code+'…'};renderFind();
   const get=c=>offRequest(`${OFF_PRODUCT}${c}.json?fields=${OFF_FIELDS}`,'code');
-  get(code).then(j=>(!j||j._404||j.status===0)&&code.length===12?get('0'+code):j).then(j=>{
+  const missing=j=>!j||j._404||j.status===0;
+  get(code).then(async j=>{
+    if(missing(j)&&code.length===12)j=await get('0'+code);
+    if(missing(j)&&(code.length===8||code.length===7||code.length===6)){
+      // UPC-E: Open Food Facts stores the expanded UPC-A / EAN-13 form
+      for(const alt of upceExpand(code)){const r=await get(alt);if(!missing(r)){j=r;break}}
+    }
+    return j;
+  }).then(j=>{
     if(seq!==fst.seq)return;
     if(!j||j._404||!j.product||j.status===0){fst.off={s:'empty',items:[],msg:'Barcode '+code+' isn’t in Open Food Facts yet. You can enter the numbers by hand below.'};renderFind();return}
     const it=offParse(Object.assign({code},j.product));fst.off={s:'ok',items:[it],msg:''};renderFind();
@@ -1056,6 +1111,129 @@ function setAddMode(m){
 }
 $('addSeg').onclick=e=>{const b=e.target.closest('button');if(b)setAddMode(b.dataset.r)};
 function openAdd(m){st.addMode=m;go('add')}
+
+/* ---------- barcode scanner (camera) ---------- */
+const SCAN_FORMATS=['EAN-13','UPC-A','EAN-8','UPC-E'];
+let zxP=null;
+function loadZXing(){
+  if(window.ZXingWasm)return Promise.resolve(window.ZXingWasm);
+  if(zxP)return zxP;
+  zxP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='vendor/zxing-wasm.js';s.async=true;
+    s.onload=()=>{try{
+      const base=new URL('vendor/',location.href).href;
+      window.ZXingWasm.setZXingModuleOverrides({locateFile:(p,pre)=>base+p}); // never use the library's default CDN
+      res(window.ZXingWasm)}catch(e){rej(e)}};
+    s.onerror=()=>{zxP=null;rej(new Error('decoder failed to load'))};document.head.appendChild(s)});
+  zxP.then(z=>z.getZXingModule?z.getZXingModule():null).catch(()=>{});
+  return zxP;
+}
+const scan={open:false,stream:null,timer:0,busy:false,hits:{},session:0,torch:false,track:null};
+function scanMsg(t){$('scanMsg').textContent=t}
+function stopCamera(){
+  clearTimeout(scan.timer);scan.timer=0;
+  const v=$('scanVideo');try{v.pause()}catch(e){}
+  if(scan.stream){scan.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}})}
+  scan.stream=null;scan.track=null;try{v.srcObject=null}catch(e){}
+}
+function closeScanner(){
+  scan.open=false;scan.session++;stopCamera();
+  $('scanner').hidden=true;document.body.classList.remove('noscroll');
+}
+function scannerFallback(msg){
+  closeScanner();
+  toast(msg);
+  setTimeout(()=>{try{$('fb').scrollIntoView({block:'center'});$('fb').focus({preventScroll:true})}catch(e){}},50);
+}
+async function openScanner(){
+  if(scan.open)return;
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+    return scannerFallback(window.isSecureContext?'This browser can’t use the camera here. Type the barcode number instead.':'Camera scanning needs a secure (https) connection. Type the barcode number instead.');
+  scan.open=true;const my=++scan.session;
+  $('scanner').hidden=false;document.body.classList.add('noscroll');
+  $('scanTorch').hidden=true;scan.torch=false;$('scanTorch').classList.remove('on');$('scanGuide').classList.remove('hit');
+  scan.hits={};scan.busy=false;
+  scanMsg('Starting camera…');
+  const decoder=loadZXing().catch(()=>null);
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+  }catch(e){
+    if(my!==scan.session)return;
+    const n=e&&e.name;
+    if(n==='NotAllowedError'||n==='PermissionDeniedError'||n==='SecurityError')return scannerFallback('Camera access was denied. Allow camera access for this site in Settings, or type the barcode number.');
+    if(n==='NotFoundError'||n==='DevicesNotFoundError'||n==='OverconstrainedError')return scannerFallback('No camera found on this device. Type the barcode number instead.');
+    if(n==='NotReadableError'||n==='TrackStartError')return scannerFallback('The camera is busy or unavailable. Type the barcode number instead.');
+    return scannerFallback('Couldn’t start the camera. Type the barcode number instead.');
+  }
+  if(my!==scan.session||!scan.open){stream.getTracks().forEach(t=>t.stop());return} // cancelled while waiting for permission
+  scan.stream=stream;scan.track=stream.getVideoTracks()[0]||null;
+  const v=$('scanVideo');v.srcObject=stream;v.muted=true;v.setAttribute('playsinline','');
+  try{await v.play()}catch(e){}
+  if(my!==scan.session)return;
+  try{const caps=scan.track&&scan.track.getCapabilities?scan.track.getCapabilities():null;if(caps&&caps.torch)$('scanTorch').hidden=false}catch(e){}
+  const z=await decoder;
+  if(my!==scan.session)return;
+  if(!z){return scannerFallback('The barcode reader couldn’t load (offline and not cached yet?). Type the barcode number instead.')}
+  scanMsg('Point the camera at the barcode');
+  scanLoop(my,z);
+}
+function guideCrop(v){
+  // map the on-screen guide box back to video pixels (video uses object-fit: cover)
+  const vr=v.getBoundingClientRect(),gr=$('scanGuide').getBoundingClientRect();
+  const vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh||!vr.width)return null;
+  const s=Math.max(vr.width/vw,vr.height/vh),ox=(vw*s-vr.width)/2,oy=(vh*s-vr.height)/2;
+  const pad=0.18; // a bit of margin around the guide
+  let x=(gr.left-vr.left+ox)/s,y=(gr.top-vr.top+oy)/s,w=gr.width/s,h=gr.height/s;
+  x-=w*pad;y-=h*pad*1.6;w*=1+2*pad;h*=1+3.2*pad;
+  x=Math.max(0,x);y=Math.max(0,y);w=Math.min(vw-x,w);h=Math.min(vh-y,h);
+  return w>20&&h>20?{x,y,w,h}:null;
+}
+async function scanLoop(my,z){
+  if(my!==scan.session||!scan.open)return;
+  const v=$('scanVideo');
+  if(!scan.busy&&v.readyState>=2&&v.videoWidth){
+    scan.busy=true;
+    try{
+      // Scan the whole camera frame, not just the guide box: on a tall screen the preview is cropped
+      // (object-fit: cover), and a barcode can extend past the guide. The guide is only an aiming aid.
+      const crop=null,c=$('scanCanvas');
+      const sw=crop?crop.w:v.videoWidth,sh=crop?crop.h:v.videoHeight;
+      const k=Math.min(1,1100/Math.max(sw,sh));
+      c.width=Math.round(sw*k);c.height=Math.round(sh*k);
+      const g=c.getContext('2d',{willReadFrequently:true});
+      if(crop)g.drawImage(v,crop.x,crop.y,crop.w,crop.h,0,0,c.width,c.height);else g.drawImage(v,0,0,c.width,c.height);
+      const img=g.getImageData(0,0,c.width,c.height);
+      const res=await z.readBarcodesFromImageData(img,{tryHarder:true,formats:SCAN_FORMATS,maxNumberOfSymbols:1});
+      if(my!==scan.session||!scan.open){scan.busy=false;return}
+      const hit=(res||[]).find(r=>/^\d{6,14}$/.test(r.text||''));
+      if(hit){
+        const code=hit.text;scan.hits[code]=(scan.hits[code]||0)+1;
+        if(scan.hits[code]>=2){scan.busy=false;return scanSuccess(code,hit.format)}
+        scanMsg('Hold steady…');
+      }
+    }catch(e){/* keep scanning */}
+    scan.busy=false;
+  }
+  scan.timer=setTimeout(()=>scanLoop(my,z),110);
+}
+function scanSuccess(code,fmt){
+  $('scanGuide').classList.add('hit');
+  try{if(navigator.vibrate)navigator.vibrate(80)}catch(e){}
+  closeScanner();
+  $('fb').value=code;
+  barcodeLookup(code);
+}
+$('scanTop').onclick=openScanner;$('scanBtn').onclick=openScanner;
+$('scanCancel').onclick=()=>closeScanner();
+$('scanType').onclick=()=>{closeScanner();setTimeout(()=>{try{$('fb').focus()}catch(e){}},50)};
+$('scanTorch').onclick=async()=>{
+  if(!scan.track)return;
+  try{await scan.track.applyConstraints({advanced:[{torch:!scan.torch}]});scan.torch=!scan.torch;$('scanTorch').classList.toggle('on',scan.torch)}
+  catch(e){toast('Flashlight isn’t available')}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scan.open)closeScanner()});
+window.addEventListener('pagehide',()=>{if(scan.open)closeScanner()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&scan.open)closeScanner()});
 
 /* ---------- boot ---------- */
 mountAdd();mountWork();applyTheme();render();

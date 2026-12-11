@@ -1,10 +1,12 @@
 /* Calorie Tracker service worker – offline app shell cache */
-const CACHE = 'cal-v2';
+const CACHE = 'cal-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './foods.json',
+  './vendor/zxing-wasm.js',
+  './vendor/zxing_reader.wasm',
   './apple-touch-icon.png',
   './favicon-32.png',
   './icons/icon-192.png',
